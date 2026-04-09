@@ -1,48 +1,324 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <title>五金少女 | 智能空间管家</title>
-    <style>
-        /* 深度伪装：隐藏 SDK 里的 Coze 水印（尝试通过类名屏蔽） */
-        .coze-chat-header-title {
-            font-weight: bold !important;
-            color: #333 !important;
-        }
-        /* 尝试隐藏底部 Power by 信息 */
-        div[class*="footer"], div[class*="powerBy"] {
-            display: none !important;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>五金少女AI客服测试</title>
+  <style>
+    /* ========== Design Tokens ========== */
+    :root {
+      --color-bg: #0a0a0a;
+      --color-surface: #111111;
+      --color-border: #1a1a1a;
+      --color-text-primary: #f5f5f5;
+      --color-text-secondary: #737373;
+      --color-accent: #a78bfa;
+      --color-accent-dim: rgba(167, 139, 250, 0.08);
+      --color-glow: rgba(167, 139, 250, 0.15);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+    }
+
+    /* ========== Reset & Base ========== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--color-bg);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ========== Ambient Background ========== */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -20%;
+      width: 80vw;
+      height: 80vw;
+      background: radial-gradient(circle, var(--color-glow) 0%, transparent 60%);
+      animation: drift 20s ease-in-out infinite;
+    }
+
+    .ambient::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      right: -20%;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.06) 0%, transparent 60%);
+      animation: drift 25s ease-in-out infinite reverse;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(5%, -8%) scale(1.05); }
+      66% { transform: translate(-3%, 5%) scale(0.95); }
+    }
+
+    /* ========== Grid Overlay ========== */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* ========== Layout ========== */
+    .page {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== Hero ========== */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 2rem;
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--color-accent), #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.0625rem;
+      line-height: 1.7;
+      color: var(--color-text-secondary);
+      max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ========== CTA Button ========== */
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.75rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--color-accent), #818cf8);
+      color: white;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(167, 139, 250, 0.35);
+    }
+
+    .cta-btn:hover::before {
+      opacity: 1;
+    }
+
+    .cta-btn:active {
+      transform: translateY(0);
+    }
+
+    .cta-btn svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.3s;
+    }
+
+    .cta-btn:hover svg {
+      transform: translateX(2px);
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 640px) {
+      .hero { padding: 3rem 1.25rem; }
+    }
+
+    /* ========== Selection ========== */
+    ::selection {
+      background: rgba(167, 139, 250, 0.3);
+      color: white;
+    }
+
+    /* ========== 隐藏 Coze 悬浮球（CSS 兜底） ========== */
+    img[src*="coze"] { display: none !important; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+  <!-- Ambient Background -->
+  <div class="ambient"></div>
+  <div class="grid-overlay"></div>
 
-<script>
-  new CozeWebSDK.WebChatClient({
-    config: {
-      bot_id: '7620869945232277519', // 你的 Bot ID
-    },
-    componentProps: {
-      title: '兵工铲-五金少女客服', // 这里改掉默认标题
-      icon: 'https://your-domain.com/logo.png', // 建议换成你们店的头像
-    },
-    auth: {
-      type: 'token',
-      token: 'pat_****', // 填入你的个人访问令牌
-      onRefreshToken: function () {
-        return 'pat_****'
+  <!-- Page -->
+  <div class="page">
+
+    <!-- Hero -->
+    <main class="hero">
+      <h1><span>五金少女智能客服测试</span></h1>
+      <p>点击下方按钮，即可开始与 AI 客服交流进行测试。</p>
+      <button class="cta-btn" id="open-chat-btn">
+        开始对话
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </main>
+
+  </div>
+
+  <!-- Coze Chat SDK -->
+  <script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+  <script>
+    const cozeClient = new CozeWebSDK.WebChatClient({
+      config: {
+        bot_id: '7620869945232277519',
+      },
+      componentProps: {
+        title: '五金少女智能客服测试',
+        icon: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+      },
+      auth: {
+        type: 'token',
+        token: 'pat_ZEB7pDwNkWgw3KrdfTpnXEUbUo6o96lEWqRsZZUp0aeTHxJcS5Iz8DCNH5b5Civx',
+        onRefreshToken: function () {
+          return 'pat_ZEB7pDwNkWgw3KrdfTpnXEUbUo6o96lEWqRsZZUp0aeTHxJcS5Iz8DCNH5b5Civx'
+        }
+      }
+    });
+
+    // 隐藏 Coze 悬浮球：精准匹配 SDK 渲染的 fixed 56x56 按钮
+    function hideAsstBtn() {
+      // 方法1: 通过 coze-chat-sdk 类名找到容器，再找悬浮球
+      var sdkContainer = document.querySelector('.coze-chat-sdk-semi-image-preview-group');
+      if (sdkContainer) {
+        // 悬浮球是同级的下一个兄弟元素（fixed 56x56 div）
+        var parent = sdkContainer.parentElement;
+        if (parent) {
+          var siblings = parent.children;
+          for (var i = 0; i < siblings.length; i++) {
+            var s = siblings[i];
+            if (s !== sdkContainer) {
+              var cs = window.getComputedStyle(s);
+              if (cs.position === 'fixed' && s.offsetWidth <= 80) {
+                s.style.cssText = 'opacity:0 !important;pointer-events:none !important;overflow:hidden !important;';
+                s.dataset.cozeAsstBtn = 'true';
+              }
+            }
+          }
+        }
+      }
+      // 方法2: 直接查找所有 fixed 定位的 56x56 div（兜底）
+      var divs = document.querySelectorAll('div');
+      for (var j = 0; j < divs.length; j++) {
+        var d = divs[j];
+        var st = window.getComputedStyle(d);
+        if (st.position === 'fixed' && d.offsetWidth === 56 && d.offsetHeight === 56 && d.querySelector('img')) {
+              if (!d.closest('.page')) {
+                d.style.cssText = 'opacity:0 !important;pointer-events:none !important;overflow:hidden !important;';
+                d.dataset.cozeAsstBtn = 'true';
+              }
+        }
       }
     }
-  });
-</script>
 
-<div style="padding: 50px; text-align: center;">
-    <h1>五金少女智能服务内测版</h1>
-    <p>亲，我是兵工铲，正在为您候命！</p>
-    <p style="color: #666;">点击右下角气泡即可咨询产品参数与售后地址</p>
-</div>
+    // 用 MutationObserver 持续监听，确保 SDK 渲染后能捕获到
+    var observer = new MutationObserver(function() {
+      hideAsstBtn();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // 也用定时器兜底
+    setTimeout(hideAsstBtn, 1000);
+    setTimeout(hideAsstBtn, 3000);
+    setTimeout(function() { observer.disconnect(); }, 10000); // 10秒后停止监听
+    document.getElementById('open-chat-btn').addEventListener('click', function () {
+      // 找到被隐藏的悬浮球，临时恢复后点击
+      var btn = document.querySelector('[data-coze-asst-btn="true"]');
+      if (btn) {
+        btn.style.pointerEvents = 'auto';
+        btn.click();
+        btn.style.pointerEvents = 'none';
+        return;
+      }
+      // 备用: 直接查找 fixed 56x56 含 img 的 div
+      var divs = document.querySelectorAll('div');
+      for (var k = 0; k < divs.length; k++) {
+        var d = divs[k];
+        var st = window.getComputedStyle(d);
+        if (st.position === 'fixed' && d.offsetWidth === 56 && d.offsetHeight === 56 && d.querySelector('img')) {
+          if (!d.closest('.page')) {
+            d.style.pointerEvents = 'auto';
+            d.click();
+            d.style.pointerEvents = 'none';
+            return;
+          }
+        }
+      }
+    });
+  </script>
 
 </body>
 </html>
