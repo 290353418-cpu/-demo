@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>五金少女 | 智能空间管家</title>
+    <style>
+        /* 深度伪装：隐藏 SDK 里的 Coze 水印（尝试通过类名屏蔽） */
+        .coze-chat-header-title {
+            font-weight: bold !important;
+            color: #333 !important;
+        }
+        /* 尝试隐藏底部 Power by 信息 */
+        div[class*="footer"], div[class*="powerBy"] {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+
+<script>
+  new CozeWebSDK.WebChatClient({
+    config: {
+      bot_id: '7620869945232277519', // 你的 Bot ID
+    },
+    componentProps: {
+      title: '兵工铲-五金少女客服', // 这里改掉默认标题
+      icon: 'https://your-domain.com/logo.png', // 建议换成你们店的头像
+    },
+    auth: {
+      type: 'token',
+      token: 'pat_****', // 填入你的个人访问令牌
+      onRefreshToken: function () {
+        return 'pat_****'
+      }
+    }
+  });
+</script>
+
+<div style="padding: 50px; text-align: center;">
+    <h1>五金少女智能服务内测版</h1>
+    <p>亲，我是兵工铲，正在为您候命！</p>
+    <p style="color: #666;">点击右下角气泡即可咨询产品参数与售后地址</p>
+</div>
+
+</body>
+</html>
